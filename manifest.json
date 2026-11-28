@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "mohammedshojan4-cpu.github",
+  "orientation": "any",
+  "scope": "/https://mohammedshojan4-cpu.github.io/engineering-erp/",
+  "short_name": "engineering",
+  "start_url": "/https://mohammedshojan4-cpu.github.io/engineering-erp/",
+  "theme_color": "#ffffff",
+  "description": "engineering management system",
+  "lang": "ar"
+}
