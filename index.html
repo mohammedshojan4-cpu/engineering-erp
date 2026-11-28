@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة البناء الهندسي | إدارة المقاولات والمشاريع</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Tajawal for clean Arabic Engineering UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js for Interactive Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#080d1a',
+                        },
+                        eng: {
+                            amber: '#f59e0b',
+                            orange: '#ea580c',
+                            gold: '#fbbf24'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        /* Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+                padding: 20px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        .tab-btn.active {
+            background-color: #ea580c;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+        }
+        .glass-card {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-navy-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center gap-3 text-amber-500 mb-3">
+                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">تأكيد الإجراء</h3>
+            </div>
+            <p id="confirm-message" class="text-slate-600 dark:text-slate-300 text-sm mb-6 leading-relaxed"></p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold hover:bg-slate-300 dark:hover:bg-slate-700 transition">إلغاء</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 transition shadow-md">تأكيد التنفيذ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Header -->
+    <header class="bg-navy-900 text-white shadow-lg border-b-4 border-eng-orange sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg bg-navy-800 text-eng-amber hover:bg-slate-700">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-eng-amber to-eng-orange flex items-center justify-center shadow-md text-navy-950 font-extrabold text-xl">
+                    <i class="fa-solid fa-helmet-safety"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight flex items-center gap-2">
+                        منظومة <span class="text-eng-amber">المقاولات الهندسية</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">إدارة المشاريع، العمالة، الآليات، المواد والتدفقات المالية</p>
+                </div>
+            </div>
+
+            <!-- Global Controls -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- Currency Selector -->
+                <select id="currency-select" title="العملة المعتمدة" class="bg-navy-800 border border-slate-700 text-xs sm:text-sm rounded-xl px-2.5 py-2 text-slate-200 focus:outline-none focus:border-eng-amber">
+                    <option value="د.ل">د.ل (دينار ليبي)</option>
+                    <option value="ر.س">ر.س (ريال سعودي)</option>
+                    <option value="ج.م">ج.م (جنيه مصري)</option>
+                    <option value="د.إ">د.إ (درهم إماراتي)</option>
+                    <option value="$">$ (دولار أمريكي)</option>
+                </select>
+
+                <!-- Backup & Data Management Dropdown -->
+                <div class="relative group">
+                    <button class="bg-navy-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm px-3 py-2 rounded-xl flex items-center gap-2 transition">
+                        <i class="fa-solid fa-database text-eng-amber"></i>
+                        <span class="hidden md:inline">البيانات والنسخ الاحتياطي</span>
+                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                    </button>
+                    <div class="absolute left-0 mt-2 w-56 bg-white dark:bg-navy-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-2 hidden group-hover:block z-50 text-slate-800 dark:text-slate-100">
+                        <button onclick="exportJSON()" class="w-full text-right px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-download text-emerald-500"></i> تصدير نسخة احتياطية (JSON)
+                        </button>
+                        <button onclick="exportCSV()" class="w-full text-right px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-file-csv text-blue-500"></i> تصدير ملخص المشاريع (CSV)
+                        </button>
+                        <label class="w-full text-right px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-upload text-amber-500"></i> استيراد نسخة (JSON)
+                            <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJSON(event)">
+                        </label>
+                        <hr class="my-1 border-slate-200 dark:border-slate-700">
+                        <button onclick="loadDemoDataPrompt()" class="w-full text-right px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+                            <i class="fa-solid fa-rotate"></i> استعادة البيانات التجريبية
+                        </button>
+                        <button onclick="clearAllDataPrompt()" class="w-full text-right px-4 py-2.5 text-sm hover:bg-red-50 dark:hover:bg-red-900/30 flex items-center gap-2 text-red-600 font-semibold">
+                            <i class="fa-solid fa-trash-can"></i> مسح الكل (بدء بيانات جديدة)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" title="تبديل الوضع الليلي/النهاري" class="p-2.5 rounded-xl bg-navy-800 hover:bg-slate-700 border border-slate-700 text-eng-amber transition">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout Container -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 flex flex-col lg:flex-row gap-5">
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="w-full lg:w-64 shrink-0 hidden lg:block no-print">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-3 sticky top-24">
+                <div class="text-xs font-bold text-slate-400 px-3 py-2 uppercase tracking-wider">الأقسام الرئيسية</div>
+                <nav class="flex flex-col gap-1.5" id="nav-tabs">
+                    <button data-tab="dashboard" class="tab-btn active w-full text-right px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-3 transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i> لوحة القيادة والتحليل
+                    </button>
+                    <button data-tab="projects" class="tab-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-3 transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800">
+                        <i class="fa-solid fa-building w-5 text-center"></i> إدارة المشاريع والعقود
+                    </button>
+                    <button data-tab="execution" class="tab-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-3 transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800">
+                        <i class="fa-solid fa-list-check w-5 text-center"></i> خطط التنفيذ وسير العمل
+                    </button>
+                    <button data-tab="labor" class="tab-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-3 transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800">
+                        <i class="fa-solid fa-users-gear w-5 text-center"></i> حسابات العمالة واليوميات
+                    </button>
+                    <button data-tab="equipment" class="tab-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-3 transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800">
+                        <i class="fa-solid fa-tractor w-5 text-center"></i> حسابات الآليات والمعدات
+                    </button>
+                    <button data-tab="materials" class="tab-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-3 transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800">
+                        <i class="fa-solid fa-cubes-stacked w-5 text-center"></i> المواد والمشتريات
+                    </button>
+                    <button data-tab="expenses" class="tab-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-3 transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800">
+                        <i class="fa-solid fa-receipt w-5 text-center"></i> المصاريف الأخرى والنثريات
+                    </button>
+                    <button data-tab="reports" class="tab-btn w-full text-right px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-3 transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800">
+                        <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i> التقارير وكشوف الحساب
+                    </button>
+                </nav>
+
+                <!-- Quick Engineer Note Card -->
+                <div class="mt-5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs">
+                    <div class="font-bold text-amber-800 dark:text-amber-400 flex items-center gap-1.5 mb-1">
+                        <i class="fa-solid fa-shield-halved"></i> حفظ تلقائي محلي
+                    </div>
+                    <p class="text-amber-700 dark:text-amber-300/80 leading-relaxed">
+                        جميع بياناتك محفوظة تلقائياً في متصفحك. يُنصح بتصدير نسخة احتياطية JSON دورياً.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0">
+
+            <!-- ==================== 1. DASHBOARD TAB ==================== -->
+            <section id="tab-dashboard" class="tab-content space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">لوحة القيادة الهندسية والمالية</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">نظرة شاملة على الأداء المالي ونسب التنفيذ لجميع المشاريع</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="current-date-badge" class="text-xs font-semibold bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 px-3 py-2 rounded-xl shadow-sm"></span>
+                    </div>
+                </div>
+
+                <!-- KPI Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="glass-card bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي قيمة العقود</p>
+                                <h3 id="kpi-total-contracts" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0</h3>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-file-signature"></i>
+                            </div>
+                        </div>
+                        <p id="kpi-projects-count" class="text-xs text-slate-500 mt-3">0 مشاريع مسجلة</p>
+                    </div>
+
+                    <div class="glass-card bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي المصروفات الفعلية</p>
+                                <h3 id="kpi-total-expenses" class="text-2xl font-extrabold text-eng-orange mt-1">0</h3>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-orange-100 dark:bg-orange-900/40 text-eng-orange flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-money-bill-trend-up"></i>
+                            </div>
+                        </div>
+                        <p id="kpi-expense-ratio" class="text-xs text-slate-500 mt-3">0% من إجمالي العقود</p>
+                    </div>
+
+                    <div class="glass-card bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 dark:text-slate-400">الرصيد المتبقي / الربح المتوقع</p>
+                                <h3 id="kpi-net-profit" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</h3>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-sack-dollar"></i>
+                            </div>
+                        </div>
+                        <p id="kpi-profit-margin" class="text-xs text-slate-500 mt-3">هامش 0%</p>
+                    </div>
+
+                    <div class="glass-card bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 dark:text-slate-400">متوسط الإنجاز الهندسي</p>
+                                <h3 id="kpi-avg-progress" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0%</h3>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-compass-drafting"></i>
+                            </div>
+                        </div>
+                        <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full mt-3 overflow-hidden">
+                            <div id="kpi-progress-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expense Breakdown Mini Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-white dark:bg-navy-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+                        <div>
+                            <div class="text-xs text-slate-500">تكاليف العمالة</div>
+                            <div id="dash-labor-total" class="font-bold text-sm sm:text-base">0</div>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-navy-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-tractor"></i></div>
+                        <div>
+                            <div class="text-xs text-slate-500">تكاليف الآليات</div>
+                            <div id="dash-equip-total" class="font-bold text-sm sm:text-base">0</div>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-navy-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/40 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-cubes"></i></div>
+                        <div>
+                            <div class="text-xs text-slate-500">تكاليف المواد</div>
+                            <div id="dash-mat-total" class="font-bold text-sm sm:text-base">0</div>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-navy-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-receipt"></i></div>
+                        <div>
+                            <div class="text-xs text-slate-500">مصاريف ونثريات</div>
+                            <div id="dash-other-total" class="font-bold text-sm sm:text-base">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <div class="lg:col-span-2 bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-bold text-base mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-column text-eng-orange"></i> مقارنة العقود بالمصروفات الفعلية لكل مشروع
+                        </h3>
+                        <div class="h-72 relative">
+                            <canvas id="projectsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-bold text-base mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-eng-amber"></i> توزيع المصروفات حسب الفئة
+                        </h3>
+                        <div class="h-72 relative flex items-center justify-center">
+                            <canvas id="expensesPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts & Warnings Panel -->
+                <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="font-bold text-base mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-bell text-amber-500"></i> تنبيهات المتابعة الهندسية والمالية
+                    </h3>
+                    <div id="dashboard-alerts" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== 2. PROJECTS MANAGEMENT TAB ==================== -->
+            <section id="tab-projects" class="tab-content hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">إدارة المشاريع والعقود</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">إضافة ومتابعة الميزانيات وحالة التنفيذ لكل مشروع</p>
+                    </div>
+                    <button onclick="openProjectModal()" class="bg-eng-orange hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition">
+                        <i class="fa-solid fa-plus"></i> مشروع جديد
+                    </button>
+                </div>
+
+                <!-- Projects Grid -->
+                <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </section>
+
+            <!-- ==================== 3. EXECUTION PLAN & GANTT TAB ==================== -->
+            <section id="tab-execution" class="tab-content hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">خطط التنفيذ ومتابعة سير العمل (BOQ & Schedule)</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">جدول الكميات، نسب الإنجاز، والجدول الزمني لبنود الأعمال الهندسية</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="exec-project-filter" onchange="renderExecutionTab()" class="bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-eng-orange"></select>
+                        <button onclick="openTaskModal()" class="bg-eng-orange hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition">
+                            <i class="fa-solid fa-plus"></i> إضافة بند عمل
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Project Execution Summary Banner -->
+                <div id="exec-summary-banner" class="bg-white dark:bg-navy-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4"></div>
+
+                <!-- Tasks Table -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-800 font-bold flex items-center justify-between">
+                        <span><i class="fa-solid fa-table-list text-eng-orange ml-2"></i> بنود الأعمال الهندسية والكميات</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right">
+                            <thead class="bg-slate-50 dark:bg-navy-800 text-slate-600 dark:text-slate-300 font-bold">
+                                <tr>
+                                    <th class="p-3.5">اسم البند</th>
+                                    <th class="p-3.5">الوحدة</th>
+                                    <th class="p-3.5">الكمية التعاقدية</th>
+                                    <th class="p-3.5">المنفذ فعلياً</th>
+                                    <th class="p-3.5">الفترة الزمنية</th>
+                                    <th class="p-3.5 w-44">نسبة الإنجاز</th>
+                                    <th class="p-3.5">الحالة</th>
+                                    <th class="p-3.5 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tasks-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Visual Gantt Timeline -->
+                <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="font-bold text-base mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-bars-progress text-indigo-500"></i> المخطط الزمني البصري للتنفيذ (Gantt Timeline)
+                    </h3>
+                    <div id="gantt-chart-container" class="space-y-3 overflow-x-auto"></div>
+                </div>
+            </section>
+
+            <!-- ==================== 4. LABOR ACCOUNTS TAB ==================== -->
+            <section id="tab-labor" class="tab-content hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">حسابات العمالة واليوميات</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">إدارة طاقم العمل، تسجيل الحضور واليوميات، السلف والمستحقات المالية</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openWorkerModal()" class="bg-navy-800 hover:bg-navy-700 text-white font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition">
+                            <i class="fa-solid fa-user-plus text-eng-amber"></i> إضافة عامل/فني
+                        </button>
+                        <button onclick="openLaborLogModal()" class="bg-eng-orange hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition">
+                            <i class="fa-solid fa-calendar-check"></i> تسجيل يومية / سلفة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Workers Balances Summary Cards -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-800 font-bold flex items-center justify-between">
+                        <span><i class="fa-solid fa-address-book text-sky-500 ml-2"></i> كشف حسابات العمالة والفنيين</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right">
+                            <thead class="bg-slate-50 dark:bg-navy-800 text-slate-600 dark:text-slate-300 font-bold">
+                                <tr>
+                                    <th class="p-3.5">الاسم</th>
+                                    <th class="p-3.5">التخصص</th>
+                                    <th class="p-3.5">اليومية</th>
+                                    <th class="p-3.5">أيام العمل</th>
+                                    <th class="p-3.5">إجمالي المستحق</th>
+                                    <th class="p-3.5">المدفوع / السلف</th>
+                                    <th class="p-3.5">الرصيد المتبقي</th>
+                                    <th class="p-3.5 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="workers-summary-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Daily Labor Logs -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-800 font-bold flex flex-wrap items-center justify-between gap-2">
+                        <span><i class="fa-solid fa-clock-rotate-left text-eng-orange ml-2"></i> سجل اليوميات والدفعات المسلمة</span>
+                        <select id="labor-project-filter" onchange="renderLaborTab()" class="bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold">
+                            <option value="all">جميع المشاريع</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right">
+                            <thead class="bg-slate-50 dark:bg-navy-800 text-slate-600 dark:text-slate-300 font-bold">
+                                <tr>
+                                    <th class="p-3.5">التاريخ</th>
+                                    <th class="p-3.5">العامل</th>
+                                    <th class="p-3.5">المشروع</th>
+                                    <th class="p-3.5">أيام/وحدات</th>
+                                    <th class="p-3.5">قيمة العمل</th>
+                                    <th class="p-3.5">المدفوع/السلفة</th>
+                                    <th class="p-3.5">ملاحظات</th>
+                                    <th class="p-3.5 text-center">حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="labor-logs-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 5. EQUIPMENT & MACHINERY TAB ==================== -->
+            <section id="tab-equipment" class="tab-content hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">حسابات الآليات والمعدات الثقيلة</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">متابعة إيجار وتشغيل المعدات، الوقود، ومستحقات الموردين</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openEquipmentModal()" class="bg-navy-800 hover:bg-navy-700 text-white font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition">
+                            <i class="fa-solid fa-truck-monster text-eng-amber"></i> تعريف آلية / مورد
+                        </button>
+                        <button onclick="openEquipLogModal()" class="bg-eng-orange hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition">
+                            <i class="fa-solid fa-gas-pump"></i> تسجيل تشغيل آلية
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Equipment Summary Table -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-800 font-bold">
+                        <i class="fa-solid fa-tractor text-amber-500 ml-2"></i> ملخص الآليات وذمم الموردين
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right">
+                            <thead class="bg-slate-50 dark:bg-navy-800 text-slate-600 dark:text-slate-300 font-bold">
+                                <tr>
+                                    <th class="p-3.5">الآلية</th>
+                                    <th class="p-3.5">المورد / المالك</th>
+                                    <th class="p-3.5">نظام الحساب</th>
+                                    <th class="p-3.5">سعر الوحدة</th>
+                                    <th class="p-3.5">إجمالي التشغيل + الوقود</th>
+                                    <th class="p-3.5">المدفوع للمورد</th>
+                                    <th class="p-3.5">المتبقي للمورد</th>
+                                    <th class="p-3.5 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="equipment-summary-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Equipment Operation Logs -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-800 font-bold flex flex-wrap items-center justify-between gap-2">
+                        <span><i class="fa-solid fa-clipboard-list text-eng-orange ml-2"></i> سجل التشغيل اليومي للآليات</span>
+                        <select id="equip-project-filter" onchange="renderEquipmentTab()" class="bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold">
+                            <option value="all">جميع المشاريع</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right">
+                            <thead class="bg-slate-50 dark:bg-navy-800 text-slate-600 dark:text-slate-300 font-bold">
+                                <tr>
+                                    <th class="p-3.5">التاريخ</th>
+                                    <th class="p-3.5">الآلية</th>
+                                    <th class="p-3.5">المشروع</th>
+                                    <th class="p-3.5">الكمية (ساعة/يوم/نقلة)</th>
+                                    <th class="p-3.5">وقود/صيانة</th>
+                                    <th class="p-3.5">الإجمالي</th>
+                                    <th class="p-3.5">المدفوع</th>
+                                    <th class="p-3.5 text-center">حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="equip-logs-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 6. MATERIALS & PROCUREMENT TAB ==================== -->
+            <section id="tab-materials" class="tab-content hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">إدارة المواد والمشتريات</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">توريدات الإسمنت، الحديد، الركام، الطوب، ومتابعة الفواتير الآجلة والمدفوعة</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="mat-project-filter" onchange="renderMaterialsTab()" class="bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold">
+                            <option value="all">جميع المشاريع</option>
+                        </select>
+                        <button onclick="openMaterialModal()" class="bg-eng-orange hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition">
+                            <i class="fa-solid fa-plus"></i> تسجيل فاتورة مواد
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Materials KPI Row -->
+                <div id="materials-kpi-row" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+                <!-- Materials Table -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right">
+                            <thead class="bg-slate-50 dark:bg-navy-800 text-slate-600 dark:text-slate-300 font-bold">
+                                <tr>
+                                    <th class="p-3.5">التاريخ</th>
+                                    <th class="p-3.5">المادة</th>
+                                    <th class="p-3.5">المشروع</th>
+                                    <th class="p-3.5">المورد</th>
+                                    <th class="p-3.5">الكمية</th>
+                                    <th class="p-3.5">سعر الوحدة</th>
+                                    <th class="p-3.5">الإجمالي</th>
+                                    <th class="p-3.5">حالة الدفع</th>
+                                    <th class="p-3.5 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="materials-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 7. OTHER EXPENSES TAB ==================== -->
+            <section id="tab-expenses" class="tab-content hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">المصاريف الأخرى والنثريات</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">تصاريح البناء، الفحوصات المختبرية، النقل، ضيافة الموقع والمصاريف الإدارية</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="exp-project-filter" onchange="renderExpensesTab()" class="bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold">
+                            <option value="all">جميع المشاريع</option>
+                        </select>
+                        <button onclick="openExpenseModal()" class="bg-eng-orange hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition">
+                            <i class="fa-solid fa-plus"></i> إضافة مصروف
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right">
+                            <thead class="bg-slate-50 dark:bg-navy-800 text-slate-600 dark:text-slate-300 font-bold">
+                                <tr>
+                                    <th class="p-3.5">التاريخ</th>
+                                    <th class="p-3.5">التصنيف</th>
+                                    <th class="p-3.5">المشروع</th>
+                                    <th class="p-3.5">البيان / التفاصيل</th>
+                                    <th class="p-3.5">المبلغ</th>
+                                    <th class="p-3.5 text-center">حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenses-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 8. REPORTS & STATEMENTS TAB ==================== -->
+            <section id="tab-reports" class="tab-content hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">التقارير وكشوف الحساب</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">استخراج تقارير مالية وهندسية جاهزة للطباعة أو الحفظ كـ PDF</p>
+                    </div>
+                    <button onclick="window.print()" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-5 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition">
+                        <i class="fa-solid fa-print text-eng-amber"></i> طباعة التقرير / حفظ PDF
+                    </button>
+                </div>
+
+                <!-- Report Filter Bar -->
+                <div class="bg-white dark:bg-navy-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4 no-print">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">نوع التقرير</label>
+                        <select id="report-type" onchange="handleReportTypeChange()" class="w-full bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold">
+                            <option value="all_projects">تقرير مالي شامل لجميع المشاريع</option>
+                            <option value="single_project">تقرير تفصيلي لمشروع محدد</option>
+                            <option value="worker_statement">كشف حساب عامل / فني</option>
+                            <option value="equipment_statement">كشف حساب آلية / مورد معدات</option>
+                        </select>
+                    </div>
+                    <div id="report-entity-wrapper" class="hidden">
+                        <label id="report-entity-label" class="block text-xs font-bold text-slate-500 mb-1">اختر العنصر</label>
+                        <select id="report-entity-select" onchange="generateReport()" class="w-full bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold"></select>
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="generateReport()" class="w-full bg-eng-orange hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-xl transition">
+                            <i class="fa-solid fa-rotate ml-1"></i> تحديث التقرير
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Printable Report Output Area -->
+                <div id="print-area" class="bg-white dark:bg-navy-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <!-- Dynamic Report Content Injected Here -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== MODALS FOR DATA ENTRY ==================== -->
+
+    <!-- Modal Container Backdrop -->
+    <div id="form-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+                <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">عنوان النموذج</h3>
+                <button onclick="closeFormModal()" class="text-slate-400 hover:text-red-500 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="modal-form" class="space-y-4">
+                <!-- Dynamic Form Fields Injected Here -->
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // ==================== 1. STATE & STORAGE MANAGEMENT ====================
+        const STORAGE_KEY = 'eng_contracting_erp_v1';
+
+        const defaultDemoData = {
+            currency: 'د.ل',
+            projects: [
+                {
+                    id: 'p1',
+                    name: 'إنشاء مبنى إداري وتجاري - برج النخبة',
+                    client: 'شركة الأفق للاستثمار العقاري',
+                    location: 'طرابلس - حي الأندلس',
+                    budget: 450000,
+                    startDate: '2026-01-10',
+                    endDate: '2026-10-30',
+                    status: 'قيد التنفيذ'
+                },
+                {
+                    id: 'p2',
+                    name: 'تشطيب وصيانة فيلا سكنية خاصة',
+                    client: 'م. طارق المنصوري',
+                    location: 'مصراتة - شارع طرابلس',
+                    budget: 185000,
+                    startDate: '2026-03-01',
+                    endDate: '2026-08-15',
+                    status: 'قيد التنفيذ'
+                },
+                {
+                    id: 'p3',
+                    name: 'رصف وتعبيد طريق فرعي وبنية تحتية',
+                    client: 'بلدية المنطقة الوسطى',
+                    location: 'المنطقة الصناعية',
+                    budget: 320000,
+                    startDate: '2025-09-01',
+                    endDate: '2026-04-20',
+                    status: 'مكتمل'
+                }
+            ],
+            tasks: [
+                { id: 't1', projectId: 'p1', name: 'أعمال الحفر والردم والتسوية', unit: 'م3', plannedQty: 1200, executedQty: 1200, startDate: '2026-01-12', endDate: '2026-02-05', status: 'مكتمل' },
+                { id: 't2', projectId: 'p1', name: 'الخرسانة العادية والمسلحة للأساسات', unit: 'م3', plannedQty: 450, executedQty: 450, startDate: '2026-02-06', endDate: '2026-03-20', status: 'مكتمل' },
+                { id: 't3', projectId: 'p1', name: 'أعمدة وأسقف الدور الأرضي والأول', unit: 'م3', plannedQty: 600, executedQty: 420, startDate: '2026-03-21', endDate: '2026-06-15', status: 'جاري العمل' },
+                { id: 't4', projectId: 'p1', name: 'أعمال المباني والطوب الإسمنتي', unit: 'م2', plannedQty: 2400, executedQty: 600, startDate: '2026-05-10', endDate: '2026-08-01', status: 'متأخر' },
+                { id: 't5', projectId: 'p2', name: 'تأسيس السباكة والكهرباء', unit: 'مقطوعية', plannedQty: 1, executedQty: 1, startDate: '2026-03-05', endDate: '2026-04-10', status: 'مكتمل' },
+                { id: 't6', projectId: 'p2', name: 'أعمال اللياسة والجبس بورد', unit: 'م2', plannedQty: 1100, executedQty: 750, startDate: '2026-04-12', endDate: '2026-06-20', status: 'جاري العمل' }
+            ],
+            workers: [
+                { id: 'w1', name: 'أحمد سالم الفيتوري', role: 'حداد مسلح (معلم)', dailyRate: 150, phone: '091-2345678' },
+                { id: 'w2', name: 'محمود علي الشريف', role: 'نجار طوبار', dailyRate: 140, phone: '092-8765432' },
+                { id: 'w3', name: 'عمران مفتاح البرعصي', role: 'بناء ومليس', dailyRate: 130, phone: '091-5544332' },
+                { id: 'w4', name: 'سعيد عبد الله', role: 'عامل عادي', dailyRate: 85, phone: '094-1122334' }
+            ],
+            laborLogs: [
+                { id: 'll1', projectId: 'p1', workerId: 'w1', date: '2026-04-15', days: 12, paid: 1500, notes: 'تسليح القواعد والأعمدة' },
+                { id: 'll2', projectId: 'p1', workerId: 'w2', date: '2026-04-18', days: 14, paid: 1600, notes: 'نجارة سقف الدور الأول' },
+                { id: 'll3', projectId: 'p2', workerId: 'w3', date: '2026-05-02', days: 10, paid: 1000, notes: 'أعمال لياسة داخلية' },
+                { id: 'll4', projectId: 'p1', workerId: 'w4', date: '2026-05-05', days: 15, paid: 1275, notes: 'مساعدة صب وتنظيف موقع' }
+            ],
+            equipment: [
+                { id: 'e1', name: 'حفار جنزير كاتربيلر 320', vendor: 'مؤسسة الصقر للمعدات', rateType: 'بالساعة', unitRate: 180 },
+                { id: 'e2', name: 'خلاطة خرسانة مركزية + مضخة', vendor: 'شركة البنيان للخرسانة', rateType: 'باليوم', unitRate: 1400 },
+                { id: 'e3', name: 'شاحنة قلاب 20 طن', vendor: 'نقل الساحل', rateType: 'بالنقلة', unitRate: 120 }
+            ],
+            equipLogs: [
+                { id: 'el1', projectId: 'p1', equipmentId: 'e1', date: '2026-01-20', quantity: 45, fuelCost: 600, paid: 7000, notes: 'حفر الأساسات' },
+                { id: 'el2', projectId: 'p1', equipmentId: 'e2', date: '2026-03-10', quantity: 6, fuelCost: 300, paid: 8000, notes: 'صب اللبشة والأعمدة' },
+                { id: 'el3', projectId: 'p3', equipmentId: 'e3', date: '2026-02-14', quantity: 30, fuelCost: 400, paid: 4000, notes: 'نقل ركام وبيس كورس' }
+            ],
+            materials: [
+                { id: 'm1', projectId: 'p1', name: 'حديد تسليح 16مم و 14مم', unit: 'طن', quantity: 28, unitPrice: 3600, vendor: 'مصنع الحديد والصلب', date: '2026-02-01', status: 'مدفوع' },
+                { id: 'm2', projectId: 'p1', name: 'إسمنت بورتلاندي مقاوم', unit: 'طن', quantity: 65, unitPrice: 480, vendor: 'شركة الاتحاد للإسمنت', date: '2026-02-15', status: 'مدفوع' },
+                { id: 'm3', projectId: 'p1', name: 'طوب إسمنتي مفرغ 20سم', unit: 'طوبة', quantity: 8000, unitPrice: 2.2, vendor: 'مصنع النور للطوب', date: '2026-05-01', status: 'آجل' },
+                { id: 'm4', projectId: 'p2', name: 'أسلاك وكابلات كهربائية', unit: 'لفة', quantity: 45, unitPrice: 210, vendor: 'معرض الأنوار', date: '2026-03-12', status: 'مدفوع' },
+                { id: 'm5', projectId: 'p3', name: 'مواد رصف إسفلتية وركام', unit: 'طن', quantity: 350, unitPrice: 420, vendor: 'محاجر الوادي', date: '2026-01-25', status: 'مدفوع' }
+            ],
+            otherExpenses: [
+                { id: 'x1', projectId: 'p1', category: 'فحوصات تربة ومختبر', date: '2026-01-08', amount: 3500, description: 'تقرير جسات التربة واختبار مكعبات الخرسانة' },
+                { id: 'x2', projectId: 'p1', category: 'تصاريح ورسوم هندسية', date: '2026-01-05', amount: 4200, description: 'استخراج رخصة البناء واعتماد المخططات' },
+                { id: 'x3', projectId: 'p2', category: 'نقل ومواصلات', date: '2026-04-02', amount: 1150, description: 'نقل مخلفات البناء وتنظيف الموقع' },
+                { id: 'x4', projectId: 'p3', category: 'مصاريف إدارية وضيافة', date: '2026-03-01', amount: 2800, description: 'تجهيز كرفان المهندسين وضيافة الموقع' }
+            ]
+        };
+
+        let appState = loadState();
+        let projectsChartInstance = null;
+        let expensesPieChartInstance = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    saveState(defaultDemoData);
+                    return JSON.parse(JSON.stringify(defaultDemoData));
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                console.error('Error loading state:', e);
+                return JSON.parse(JSON.stringify(defaultDemoData));
+            }
+        }
+
+        function saveState(data = appState) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                showToast('حدث خطأ أثناء حفظ البيانات محلياً', 'error');
+            }
+        }
+
+        function generateId(prefix = 'id') {
+            return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 4);
+        }
+
+        // ==================== 2. FORMATTING & UI HELPERS ====================
+        function formatMoney(num) {
+            const val = Number(num) || 0;
+            return val.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ' + appState.currency;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-red-600' : 'bg-navy-800';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-bold transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function customConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        // ==================== 3. FINANCIAL CALCULATIONS ENGINE ====================
+        function getProjectFinancials(projectId) {
+            const workerMap = Object.fromEntries(appState.workers.map(w => [w.id, w]));
+            const equipMap = Object.fromEntries(appState.equipment.map(e => [e.id, e]));
+
+            const laborCost = appState.laborLogs
+                .filter(l => l.projectId === projectId)
+                .reduce((sum, l) => {
+                    const rate = workerMap[l.workerId]?.dailyRate || 0;
+                    return sum + (Number(l.days) * Number(rate));
+                }, 0);
+
+            const equipCost = appState.equipLogs
+                .filter(l => l.projectId === projectId)
+                .reduce((sum, l) => {
+                    const rate = equipMap[l.equipmentId]?.unitRate || 0;
+                    return sum + (Number(l.quantity) * Number(rate)) + Number(l.fuelCost || 0);
+                }, 0);
+
+            const materialCost = appState.materials
+                .filter(m => m.projectId === projectId)
+                .reduce((sum, m) => sum + (Number(m.quantity) * Number(m.unitPrice)), 0);
+
+            const otherCost = appState.otherExpenses
+                .filter(x => x.projectId === projectId)
+                .reduce((sum, x) => sum + Number(x.amount), 0);
+
+            const totalSpent = laborCost + equipCost + materialCost + otherCost;
+
+            // Calculate execution progress
+            const pTasks = appState.tasks.filter(t => t.projectId === projectId);
+            let progress = 0;
+            if (pTasks.length > 0) {
+                const totalPct = pTasks.reduce((acc, t) => {
+                    const pct = t.plannedQty > 0 ? Math.min(100, Math.round((t.executedQty / t.plannedQty) * 100)) : 0;
+                    return acc + pct;
+                }, 0);
+                progress = Math.round(totalPct / pTasks.length);
+            }
+
+            return { laborCost, equipCost, materialCost, otherCost, totalSpent, progress };
+        }
+
+        function getGlobalFinancials() {
+            let totalContracts = 0;
+            let totalLabor = 0;
+            let totalEquip = 0;
+            let totalMat = 0;
+            let totalOther = 0;
+            let progressSum = 0;
+
+            appState.projects.forEach(p => {
+                totalContracts += Number(p.budget) || 0;
+                const fin = getProjectFinancials(p.id);
+                totalLabor += fin.laborCost;
+                totalEquip += fin.equipCost;
+                totalMat += fin.materialCost;
+                totalOther += fin.otherCost;
+                progressSum += fin.progress;
+            });
+
+            const totalSpent = totalLabor + totalEquip + totalMat + totalOther;
+            const netProfit = totalContracts - totalSpent;
+            const avgProgress = appState.projects.length > 0 ? Math.round(progressSum / appState.projects.length) : 0;
+
+            return { totalContracts, totalLabor, totalEquip, totalMat, totalOther, totalSpent, netProfit, avgProgress };
+        }
+
+        // ==================== 4. NAVIGATION & INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set date badge
+            const now = new Date();
+            document.getElementById('current-date-badge').innerHTML = `<i class="fa-regular fa-calendar text-eng-orange ml-1.5"></i> ${now.toLocaleDateString('ar-LY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
+
+            // Currency select init
+            const currSelect = document.getElementById('currency-select');
+            currSelect.value = appState.currency || 'د.ل';
+            currSelect.addEventListener('change', (e) => {
+                appState.currency = e.target.value;
+                saveState();
+                refreshAllViews();
+                showToast('تم تحديث العملة المعتمدة إلى ' + appState.currency);
+            });
+
+            // Theme toggle init
+            const savedTheme = localStorage.getItem('eng_theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            }
+
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                const html = document.documentElement;
+                html.classList.toggle('dark');
+                const isDark = html.classList.contains('dark');
+                localStorage.setItem('eng_theme', isDark ? 'dark' : 'light');
+                document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+                renderDashboard(); // Re-render charts for theme colors
+            });
+
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('hidden');
+            });
+
+            // Tab switching
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-tab');
+                    switchTab(target);
+                    if (window.innerWidth < 1024) {
+                        document.getElementById('sidebar').classList.add('hidden');
+                    }
+                });
+            });
+
+            refreshAllViews();
+        });
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            const targetSec = document.getElementById(`tab-${tabName}`);
+            if (targetSec) targetSec.classList.remove('hidden');
+
+            refreshAllViews();
+        }
+
+        function refreshAllViews() {
+            populateProjectDropdowns();
+            renderDashboard();
+            renderProjectsTab();
+            renderExecutionTab();
+            renderLaborTab();
+            renderEquipmentTab();
+            renderMaterialsTab();
+            renderExpensesTab();
+            handleReportTypeChange();
+        }
+
+        function populateProjectDropdowns() {
+            const filters = ['exec-project-filter', 'labor-project-filter', 'equip-project-filter', 'mat-project-filter', 'exp-project-filter'];
+            filters.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const currentVal = el.value;
+                const isExec = id === 'exec-project-filter';
+                el.innerHTML = isExec ? '' : '<option value="all">جميع المشاريع</option>';
+
+                if (appState.projects.length === 0 && isExec) {
+                    el.innerHTML = '<option value="">لا توجد مشاريع</option>';
+                } else {
+                    appState.projects.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p.id;
+                        opt.textContent = p.name;
+                        el.appendChild(opt);
+                    });
+                }
+
+                if (currentVal && [...el.options].some(o => o.value === currentVal)) {
+                    el.value = currentVal;
+                }
+            });
+        }
+
+        // ==================== 5. DASHBOARD RENDERING & CHARTS ====================
+        function renderDashboard() {
+            const g = getGlobalFinancials();
+
+            document.getElementById('kpi-total-contracts').textContent = formatMoney(g.totalContracts);
+            document.getElementById('kpi-projects-count').textContent = `${appState.projects.length} مشاريع مسجلة`;
+            document.getElementById('kpi-total-expenses').textContent = formatMoney(g.totalSpent);
+
+            const expRatio = g.totalContracts > 0 ? Math.round((g.totalSpent / g.totalContracts) * 100) : 0;
+            document.getElementById('kpi-expense-ratio').textContent = `${expRatio}% من إجمالي قيمة العقود`;
+
+            const profitEl = document.getElementById('kpi-net-profit');
+            profitEl.textContent = formatMoney(g.netProfit);
+            profitEl.className = `text-2xl font-extrabold mt-1 ${g.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600'}`;
+
+            const margin = g.totalContracts > 0 ? Math.round((g.netProfit / g.totalContracts) * 100) : 0;
+            document.getElementById('kpi-profit-margin').textContent = `هامش الربح المتوقع: ${margin}%`;
+
+            document.getElementById('kpi-avg-progress').textContent = `${g.avgProgress}%`;
+            document.getElementById('kpi-progress-bar').style.width = `${g.avgProgress}%`;
+
+            document.getElementById('dash-labor-total').textContent = formatMoney(g.totalLabor);
+            document.getElementById('dash-equip-total').textContent = formatMoney(g.totalEquip);
+            document.getElementById('dash-mat-total').textContent = formatMoney(g.totalMat);
+            document.getElementById('dash-other-total').textContent = formatMoney(g.totalOther);
+
+            renderCharts(g);
+            renderDashboardAlerts();
+        }
+
+        function renderCharts(globalFin) {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#334155';
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.2)';
+
+            // 1. Projects Bar Chart
+            const ctxBar = document.getElementById('projectsChart');
+            if (ctxBar) {
+                if (projectsChartInstance) projectsChartInstance.destroy();
+                const labels = appState.projects.map(p => p.name.length > 22 ? p.name.substring(0, 22) + '...' : p.name);
+                const budgets = appState.projects.map(p => Number(p.budget));
+                const spents = appState.projects.map(p => getProjectFinancials(p.id).totalSpent);
+
+                projectsChartInstance = new Chart(ctxBar, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: 'قيمة العقد / الميزانية',
+                                data: budgets,
+                                backgroundColor: '#1e3a8a',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'إجمالي المصروفات الفعلية',
+                                data: spents,
+                                backgroundColor: '#ea580c',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: textColor, font: { family: 'Cairo', weight: 'bold' } } }
+                        },
+                        scales: {
+                            x: { ticks: { color: textColor, font: { family: 'Cairo' } }, grid: { display: false } },
+                            y: { ticks: { color: textColor, font: { family: 'Cairo' } }, grid: { color: gridColor } }
+                        }
+                    }
+                });
+            }
+
+            // 2. Expenses Doughnut Chart
+            const ctxPie = document.getElementById('expensesPieChart');
+            if (ctxPie) {
+                if (expensesPieChartInstance) expensesPieChartInstance.destroy();
+                expensesPieChartInstance = new Chart(ctxPie, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['العمالة', 'الآليات', 'المواد', 'مصاريف أخرى'],
+                        datasets: [{
+                            data: [globalFin.totalLabor, globalFin.totalEquip, globalFin.totalMat, globalFin.totalOther],
+                            backgroundColor: ['#0284c7', '#f59e0b', '#9333ea', '#e11d48'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Cairo', weight: 'bold' } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function renderDashboardAlerts() {
+            const container = document.getElementById('dashboard-alerts');
+            const alerts = [];
+
+            // Check delayed tasks
+            appState.tasks.forEach(t => {
+                if (t.status === 'متأخر') {
+                    const proj = appState.projects.find(p => p.id === t.projectId);
+                    alerts.push({
+                        type: 'danger',
+                        text: `بند متأخر في التنفيذ: "${t.name}" ضمن مشروع (${proj ? proj.name : 'غير محدد'})`
+                    });
+                }
+            });
+
+            // Check projects near or exceeding budget (>85%)
+            appState.projects.forEach(p => {
+                const fin = getProjectFinancials(p.id);
+                const ratio = p.budget > 0 ? (fin.totalSpent / p.budget) * 100 : 0;
+                if (ratio >= 100) {
+                    alerts.push({
+                        type: 'danger',
+                        text: `تجاوز الميزانية: مصروفات مشروع "${p.name}" بلغت ${Math.round(ratio)}% من قيمة العقد!`
+                    });
+                } else if (ratio >= 85) {
+                    alerts.push({
+                        type: 'warning',
+                        text: `تنبيه ميزانية: مصروفات مشروع "${p.name}" وصلت إلى ${Math.round(ratio)}% من قيمة العقد.`
+                    });
+                }
+            });
+
+            // Check unpaid credit materials
+            const creditMats = appState.materials.filter(m => m.status === 'آجل');
+            if (creditMats.length > 0) {
+                const totalCredit = creditMats.reduce((s, m) => s + (m.quantity * m.unitPrice), 0);
+                alerts.push({
+                    type: 'info',
+                    text: `توجد ${creditMats.length} فواتير مواد آجلة غير مسددة بإجمالي ${formatMoney(totalCredit)}.`
+                });
+            }
+
+            if (alerts.length === 0) {
+                container.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 text-sm flex items-center gap-2 font-semibold">
+                    <i class="fa-solid fa-circle-check"></i> لا توجد تنبيهات حرجة حالياً. جميع المشاريع والبنود تسير ضمن الحدود الآمنة.
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = alerts.map(a => {
+                const styles = a.type === 'danger'
+                    ? 'bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-900/50'
+                    : a.type === 'warning'
+                    ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-400 border-amber-200 dark:border-amber-900/50'
+                    : 'bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-900/50';
+                const icon = a.type === 'danger' ? 'fa-circle-exclamation' : a.type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-info';
+                return `<div class="p-3 rounded-xl border ${styles} text-sm flex items-center gap-2.5 font-semibold">
+                    <i class="fa-solid ${icon}"></i><span>${a.text}</span>
+                </div>`;
+            }).join('');
+        }
+
+        // ==================== 6. PROJECTS MANAGEMENT TAB ====================
+        function renderProjectsTab() {
+            const grid = document.getElementById('projects-grid');
+            if (appState.projects.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white dark:bg-navy-900 p-10 rounded-2xl text-center border border-slate-200 dark:border-slate-800">
+                    <i class="fa-solid fa-building-circle-exclamation text-4xl text-slate-400 mb-3"></i>
+                    <p class="font-bold text-slate-600 dark:text-slate-300">لا توجد مشاريع مضافة حالياً. اضغط على "مشروع جديد" للبدء.</p>
+                </div>`;
+                return;
+            }
+
+            grid.innerHTML = appState.projects.map(p => {
+                const fin = getProjectFinancials(p.id);
+                const remaining = Number(p.budget) - fin.totalSpent;
+                const budgetPct = p.budget > 0 ? Math.min(100, Math.round((fin.totalSpent / p.budget) * 100)) : 0;
+
+                const statusBadge = p.status === 'مكتمل'
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400'
+                    : p.status === 'متوقف'
+                    ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400'
+                    : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-400';
+
+                return `
+                <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                                <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold ${statusBadge} mb-1.5">${p.status}</span>
+                                <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">${p.name}</h3>
+                                <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-user-tie ml-1"></i> ${p.client} &nbsp;|&nbsp; <i class="fa-solid fa-location-dot ml-1"></i> ${p.location}</p>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="openProjectModal('${p.id}')" title="تعديل" class="p-2 rounded-lg bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300 hover:text-eng-orange transition"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteProject('${p.id}')" title="حذف" class="p-2 rounded-lg bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300 hover:text-red-600 transition"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Financial Breakdown Box -->
+                        <div class="grid grid-cols-3 gap-2 bg-slate-50 dark:bg-navy-800/70 p-3 rounded-xl text-center my-3 border border-slate-100 dark:border-slate-800">
+                            <div>
+                                <div class="text-[11px] text-slate-500">قيمة العقد</div>
+                                <div class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">${formatMoney(p.budget)}</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] text-slate-500">المصروفات</div>
+                                <div class="font-extrabold text-xs sm:text-sm text-eng-orange">${formatMoney(fin.totalSpent)}</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] text-slate-500">المتبقي</div>
+                                <div class="font-extrabold text-xs sm:text-sm ${remaining >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600'}">${formatMoney(remaining)}</div>
+                            </div>
+                        </div>
+
+                        <!-- Mini Category Pills -->
+                        <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 mb-4">
+                            <span class="bg-slate-100 dark:bg-navy-800 px-2 py-1 rounded-md">عمالة: <b>${formatMoney(fin.laborCost)}</b></span>
+                            <span class="bg-slate-100 dark:bg-navy-800 px-2 py-1 rounded-md">آليات: <b>${formatMoney(fin.equipCost)}</b></span>
+                            <span class="bg-slate-100 dark:bg-navy-800 px-2 py-1 rounded-md">مواد: <b>${formatMoney(fin.materialCost)}</b></span>
+                            <span class="bg-slate-100 dark:bg-navy-800 px-2 py-1 rounded-md">نثريات: <b>${formatMoney(fin.otherCost)}</b></span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bars -->
+                    <div class="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-600 dark:text-slate-300">نسبة الإنجاز الهندسي</span>
+                                <span class="text-indigo-600 dark:text-indigo-400">${fin.progress}%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                                <div class="bg-indigo-600 h-full rounded-full" style="width: ${fin.progress}%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-600 dark:text-slate-300">استهلاك الميزانية</span>
+                                <span class="${budgetPct > 90 ? 'text-red-500' : 'text-eng-orange'}">${budgetPct}%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                                <div class="${budgetPct > 90 ? 'bg-red-500' : 'bg-eng-orange'} h-full rounded-full" style="width: ${budgetPct}%"></div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-400 pt-1">
+                            <span>البدء: ${p.startDate}</span>
+                            <span>التسليم المتوقع: ${p.endDate}</span>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openProjectModal(projectId = null) {
+            const p = projectId ? appState.projects.find(x => x.id === projectId) : null;
+            document.getElementById('modal-title').textContent = p ? 'تعديل بيانات المشروع' : 'إضافة مشروع هندسي جديد';
+
+            const form = document.getElementById('modal-form');
+            form.innerHTML = `
+                <input type="hidden" name="id" value="${p ? p.id : ''}">
+                <div>
+                    <label class="block text-xs font-bold mb-1">اسم المشروع *</label>
+                    <input type="text" name="name" required value="${p ? p.name : ''}" placeholder="مثال: إنشاء عمارة سكنية 4 طوابق" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المالك / الجهة المستفيدة *</label>
+                        <input type="text" name="client" required value="${p ? p.client : ''}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الموقع / المنطقة</label>
+                        <input type="text" name="location" value="${p ? p.location : ''}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">قيمة العقد / الميزانية (${appState.currency}) *</label>
+                        <input type="number" step="any" name="budget" required value="${p ? p.budget : ''}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">حالة المشروع</label>
+                        <select name="status" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                            <option value="قيد التنفيذ" ${p?.status === 'قيد التنفيذ' ? 'selected' : ''}>قيد التنفيذ</option>
+                            <option value="مكتمل" ${p?.status === 'مكتمل' ? 'selected' : ''}>مكتمل</option>
+                            <option value="متوقف" ${p?.status === 'متوقف' ? 'selected' : ''}>متوقف</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">تاريخ البدء</label>
+                        <input type="date" name="startDate" value="${p ? p.startDate : new Date().toISOString().split('T')[0]}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">تاريخ الانتهاء المتوقع</label>
+                        <input type="date" name="endDate" value="${p ? p.endDate : ''}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-eng-orange text-white text-sm font-bold hover:bg-orange-600">حفظ المشروع</button>
+                </div>
+            `;
+
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const fd = new FormData(form);
+                const data = {
+                    id: fd.get('id') || generateId('p'),
+                    name: fd.get('name').trim(),
+                    client: fd.get('client').trim(),
+                    location: fd.get('location').trim(),
+                    budget: Number(fd.get('budget')) || 0,
+                    status: fd.get('status'),
+                    startDate: fd.get('startDate'),
+                    endDate: fd.get('endDate')
+                };
+
+                if (fd.get('id')) {
+                    const idx = appState.projects.findIndex(x => x.id === data.id);
+                    if (idx !== -1) appState.projects[idx] = data;
+                    showToast('تم تحديث بيانات المشروع بنجاح');
+                } else {
+                    appState.projects.push(data);
+                    showToast('تم إضافة المشروع الجديد بنجاح');
+                }
+                saveState();
+                closeFormModal();
+                refreshAllViews();
+            };
+
+            openFormModal();
+        }
+
+        function deleteProject(projectId) {
+            customConfirm('حذف المشروع', 'هل أنت متأكد من حذف هذا المشروع وجميع البنود والسجلات المرتبطة به؟ لا يمكن التراجع عن هذه العملية.', () => {
+                appState.projects = appState.projects.filter(p => p.id !== projectId);
+                appState.tasks = appState.tasks.filter(t => t.projectId !== projectId);
+                appState.laborLogs = appState.laborLogs.filter(l => l.projectId !== projectId);
+                appState.equipLogs = appState.equipLogs.filter(l => l.projectId !== projectId);
+                appState.materials = appState.materials.filter(m => m.projectId !== projectId);
+                appState.otherExpenses = appState.otherExpenses.filter(x => x.projectId !== projectId);
+                saveState();
+                refreshAllViews();
+                showToast('تم حذف المشروع وكافة سجلاته', 'info');
+            });
+        }
+
+        // ==================== 7. EXECUTION PLAN & GANTT TAB ====================
+        function renderExecutionTab() {
+            const projectId = document.getElementById('exec-project-filter').value;
+            const proj = appState.projects.find(p => p.id === projectId);
+            const banner = document.getElementById('exec-summary-banner');
+            const tbody = document.getElementById('tasks-table-body');
+            const gantt = document.getElementById('gantt-chart-container');
+
+            if (!proj) {
+                banner.innerHTML = `<p class="text-sm text-slate-500">يرجى إضافة مشروع أولاً لعرض خطة التنفيذ.</p>`;
+                tbody.innerHTML = '';
+                gantt.innerHTML = '';
+                return;
+            }
+
+            const fin = getProjectFinancials(proj.id);
+            const tasks = appState.tasks.filter(t => t.projectId === proj.id);
+
+            banner.innerHTML = `
+                <div>
+                    <div class="text-xs text-slate-500">المشروع المختار</div>
+                    <div class="font-extrabold text-base text-slate-900 dark:text-white">${proj.name}</div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div>
+                        <div class="text-xs text-slate-500">عدد البنود</div>
+                        <div class="font-extrabold text-base">${tasks.length} بند</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500">نسبة الإنجاز الكلية</div>
+                        <div class="font-extrabold text-base text-indigo-600 dark:text-indigo-400">${fin.progress}%</div>
+                    </div>
+                </div>
+            `;
+
+            if (tasks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-500">لا توجد بنود أعمال مضافة لهذا المشروع بعد.</td></tr>`;
+                gantt.innerHTML = `<p class="text-sm text-slate-500 text-center py-4">أضف بنود أعمال لعرض المخطط الزمني.</p>`;
+                return;
+            }
+
+            tbody.innerHTML = tasks.map(t => {
+                const pct = t.plannedQty > 0 ? Math.min(100, Math.round((t.executedQty / t.plannedQty) * 100)) : 0;
+                const badgeClass = t.status === 'مكتمل'
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400'
+                    : t.status === 'متأخر'
+                    ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400'
+                    : t.status === 'جاري العمل'
+                    ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400'
+                    : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300';
+
+                return `
+                <tr class="hover:bg-slate-50 dark:hover:bg-navy-800/50">
+                    <td class="p-3.5 font-bold">${t.name}</td>
+                    <td class="p-3.5">${t.unit}</td>
+                    <td class="p-3.5 font-semibold">${t.plannedQty}</td>
+                    <td class="p-3.5 font-bold text-indigo-600 dark:text-indigo-400">${t.executedQty}</td>
+                    <td class="p-3.5 text-xs text-slate-500">${t.startDate} <br> إلى ${t.endDate}</td>
+                    <td class="p-3.5">
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                                <div class="bg-eng-orange h-full rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                            <span class="text-xs font-bold w-9">${pct}%</span>
+                        </div>
+                    </td>
+                    <td class="p-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeClass}">${t.status}</span></td>
+                    <td class="p-3.5 text-center">
+                        <button onclick="openTaskModal('${t.id}')" class="p-1.5 text-slate-500 hover:text-eng-orange"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteTask('${t.id}')" class="p-1.5 text-slate-500 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            // Render Gantt Bars
+            const dates = tasks.flatMap(t => [new Date(t.startDate).getTime(), new Date(t.endDate).getTime()]).filter(d => !isNaN(d));
+            const minDate = dates.length ? Math.min(...dates) : Date.now();
+            const maxDate = dates.length ? Math.max(...dates) : Date.now() + 86400000;
+            const totalSpan = Math.max(86400000, maxDate - minDate);
+
+            gantt.innerHTML = tasks.map(t => {
+                const s = new Date(t.startDate).getTime() || minDate;
+                const e = new Date(t.endDate).getTime() || maxDate;
+                const leftPct = Math.max(0, Math.min(95, ((s - minDate) / totalSpan) * 100));
+                const widthPct = Math.max(5, Math.min(100 - leftPct, ((e - s) / totalSpan) * 100));
+                const execPct = t.plannedQty > 0 ? Math.min(100, Math.round((t.executedQty / t.plannedQty) * 100)) : 0;
+
+                const barColor = t.status === 'مكتمل' ? 'bg-emerald-500' : t.status === 'متأخر' ? 'bg-red-500' : 'bg-indigo-600';
+
+                return `
+                <div class="bg-slate-50 dark:bg-navy-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <div class="flex justify-between text-xs font-bold mb-1.5">
+                        <span>${t.name}</span>
+                        <span class="text-slate-500">${t.startDate} → ${t.endDate} (${execPct}%)</span>
+                    </div>
+                    <div class="w-full h-5 bg-slate-200 dark:bg-slate-700 rounded-lg relative overflow-hidden">
+                        <div style="right: ${leftPct}%; width: ${widthPct}%;" class="absolute top-0 bottom-0 ${barColor}/30 border border-${barColor.replace('bg-', '')} rounded-lg overflow-hidden">
+                            <div style="width: ${execPct}%;" class="h-full ${barColor} transition-all"></div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openTaskModal(taskId = null) {
+            const currentProjId = document.getElementById('exec-project-filter').value;
+            if (!currentProjId && !taskId) {
+                showToast('يرجى اختيار أو إنشاء مشروع أولاً', 'error');
+                return;
+            }
+            const t = taskId ? appState.tasks.find(x => x.id === taskId) : null;
+            document.getElementById('modal-title').textContent = t ? 'تعديل بند عمل هندسي' : 'إضافة بند عمل جديد لخطة التنفيذ';
+
+            const form = document.getElementById('modal-form');
+            form.innerHTML = `
+                <input type="hidden" name="id" value="${t ? t.id : ''}">
+                <input type="hidden" name="projectId" value="${t ? t.projectId : currentProjId}">
+                <div>
+                    <label class="block text-xs font-bold mb-1">اسم البند الهندسي *</label>
+                    <input type="text" name="name" required value="${t ? t.name : ''}" placeholder="مثال: صب خرسانة مسلحة للسقف الأول" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الوحدة</label>
+                        <select name="unit" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            ${['م3', 'م2', 'م.ط', 'طن', 'كجم', 'مقطوعية', 'عدد'].map(u => `<option value="${u}" ${t?.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الكمية التعاقدية *</label>
+                        <input type="number" step="any" name="plannedQty" required value="${t ? t.plannedQty : ''}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المنفذ فعلياً *</label>
+                        <input type="number" step="any" name="executedQty" required value="${t ? t.executedQty : 0}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">تاريخ البدء</label>
+                        <input type="date" name="startDate" required value="${t ? t.startDate : new Date().toISOString().split('T')[0]}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">تاريخ الانتهاء</label>
+                        <input type="date" name="endDate" required value="${t ? t.endDate : new Date().toISOString().split('T')[0]}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">حالة البند</label>
+                        <select name="status" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            ${['لم يبدأ', 'جاري العمل', 'مكتمل', 'متأخر'].map(s => `<option value="${s}" ${t?.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-eng-orange text-white text-sm font-bold hover:bg-orange-600">حفظ البند</button>
+                </div>
+            `;
+
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const fd = new FormData(form);
+                const planned = Number(fd.get('plannedQty')) || 0;
+                const executed = Number(fd.get('executedQty')) || 0;
+                let status = fd.get('status');
+                if (executed >= planned && planned > 0 && status !== 'مكتمل') status = 'مكتمل';
+
+                const data = {
+                    id: fd.get('id') || generateId('t'),
+                    projectId: fd.get('projectId'),
+                    name: fd.get('name').trim(),
+                    unit: fd.get('unit'),
+                    plannedQty: planned,
+                    executedQty: executed,
+                    startDate: fd.get('startDate'),
+                    endDate: fd.get('endDate'),
+                    status
+                };
+
+                if (fd.get('id')) {
+                    const idx = appState.tasks.findIndex(x => x.id === data.id);
+                    if (idx !== -1) appState.tasks[idx] = data;
+                    showToast('تم تحديث بند العمل');
+                } else {
+                    appState.tasks.push(data);
+                    showToast('تم إضافة بند العمل لخطة التنفيذ');
+                }
+                saveState();
+                closeFormModal();
+                refreshAllViews();
+            };
+
+            openFormModal();
+        }
+
+        function deleteTask(id) {
+            customConfirm('حذف بند العمل', 'هل تريد حذف هذا البند من خطة التنفيذ؟', () => {
+                appState.tasks = appState.tasks.filter(t => t.id !== id);
+                saveState();
+                refreshAllViews();
+                showToast('تم حذف البند', 'info');
+            });
+        }
+
+        // ==================== 8. LABOR ACCOUNTS TAB ====================
+        function renderLaborTab() {
+            const summaryBody = document.getElementById('workers-summary-body');
+            const logsBody = document.getElementById('labor-logs-body');
+            const projFilter = document.getElementById('labor-project-filter').value;
+
+            if (appState.workers.length === 0) {
+                summaryBody.innerHTML = `<tr><td colspan="8" class="p-5 text-center text-slate-500">لا يوجد عمال مسجلون بعد.</td></tr>`;
+            } else {
+                summaryBody.innerHTML = appState.workers.map(w => {
+                    const logs = appState.laborLogs.filter(l => l.workerId === w.id);
+                    const totalDays = logs.reduce((s, l) => s + Number(l.days), 0);
+                    const totalEarned = totalDays * Number(w.dailyRate);
+                    const totalPaid = logs.reduce((s, l) => s + Number(l.paid), 0);
+                    const balance = totalEarned - totalPaid;
+
+                    return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-navy-800/50">
+                        <td class="p-3.5 font-bold">${w.name} <div class="text-[11px] text-slate-400">${w.phone || ''}</div></td>
+                        <td class="p-3.5"><span class="bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 px-2.5 py-1 rounded-lg text-xs font-bold">${w.role}</span></td>
+                        <td class="p-3.5 font-semibold">${formatMoney(w.dailyRate)}</td>
+                        <td class="p-3.5 font-bold">${totalDays} يوم</td>
+                        <td class="p-3.5 font-bold text-slate-800 dark:text-slate-200">${formatMoney(totalEarned)}</td>
+                        <td class="p-3.5 font-bold text-emerald-600 dark:text-emerald-400">${formatMoney(totalPaid)}</td>
+                        <td class="p-3.5 font-extrabold ${balance > 0 ? 'text-eng-orange' : 'text-slate-500'}">${formatMoney(balance)}</td>
+                        <td class="p-3.5 text-center">
+                            <button onclick="openWorkerModal('${w.id}')" class="p-1.5 text-slate-500 hover:text-eng-orange"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteWorker('${w.id}')" class="p-1.5 text-slate-500 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+
+            const filteredLogs = appState.laborLogs
+                .filter(l => projFilter === 'all' || l.projectId === projFilter)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (filteredLogs.length === 0) {
+                logsBody.innerHTML = `<tr><td colspan="8" class="p-5 text-center text-slate-500">لا توجد يوميات مسجلة.</td></tr>`;
+            } else {
+                logsBody.innerHTML = filteredLogs.map(l => {
+                    const w = appState.workers.find(x => x.id === l.workerId);
+                    const p = appState.projects.find(x => x.id === l.projectId);
+                    const earned = (Number(l.days) * (w ? Number(w.dailyRate) : 0));
+
+                    return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-navy-800/50">
+                        <td class="p-3.5 text-xs font-semibold">${l.date}</td>
+                        <td class="p-3.5 font-bold">${w ? w.name : 'عامل محذوف'}</td>
+                        <td class="p-3.5 text-xs">${p ? p.name : '-'}</td>
+                        <td class="p-3.5 font-bold">${l.days}</td>
+                        <td class="p-3.5 font-bold">${formatMoney(earned)}</td>
+                        <td class="p-3.5 font-bold text-emerald-600">${formatMoney(l.paid)}</td>
+                        <td class="p-3.5 text-xs text-slate-500">${l.notes || '-'}</td>
+                        <td class="p-3.5 text-center">
+                            <button onclick="deleteLaborLog('${l.id}')" class="p-1.5 text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+        }
+
+        function openWorkerModal(workerId = null) {
+            const w = workerId ? appState.workers.find(x => x.id === workerId) : null;
+            document.getElementById('modal-title').textContent = w ? 'تعديل بيانات العامل' : 'إضافة عامل / فني جديد';
+
+            const form = document.getElementById('modal-form');
+            form.innerHTML = `
+                <input type="hidden" name="id" value="${w ? w.id : ''}">
+                <div>
+                    <label class="block text-xs font-bold mb-1">الاسم الكامل *</label>
+                    <input type="text" name="name" required value="${w ? w.name : ''}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">التخصص / المهنة *</label>
+                        <input type="text" name="role" required value="${w ? w.role : ''}" placeholder="حداد، نجار، بناء، سباك..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الأجر اليومي (${appState.currency}) *</label>
+                        <input type="number" step="any" name="dailyRate" required value="${w ? w.dailyRate : ''}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">رقم الهاتف</label>
+                    <input type="text" name="phone" value="${w ? w.phone : ''}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-eng-orange text-white text-sm font-bold hover:bg-orange-600">حفظ</button>
+                </div>
+            `;
+
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const fd = new FormData(form);
+                const data = {
+                    id: fd.get('id') || generateId('w'),
+                    name: fd.get('name').trim(),
+                    role: fd.get('role').trim(),
+                    dailyRate: Number(fd.get('dailyRate')) || 0,
+                    phone: fd.get('phone').trim()
+                };
+                if (fd.get('id')) {
+                    const idx = appState.workers.findIndex(x => x.id === data.id);
+                    if (idx !== -1) appState.workers[idx] = data;
+                } else {
+                    appState.workers.push(data);
+                }
+                saveState();
+                closeFormModal();
+                refreshAllViews();
+                showToast('تم حفظ بيانات العامل بنجاح');
+            };
+            openFormModal();
+        }
+
+        function openLaborLogModal() {
+            if (appState.projects.length === 0 || appState.workers.length === 0) {
+                showToast('يجب إضافة مشروع وعامل واحد على الأقل أولاً', 'error');
+                return;
+            }
+            document.getElementById('modal-title').textContent = 'تسجيل يومية عمل أو سلفة مالية';
+            const form = document.getElementById('modal-form');
+            form.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المشروع *</label>
+                        <select name="projectId" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            ${appState.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">العامل / الفني *</label>
+                        <select name="workerId" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            ${appState.workers.map(w => `<option value="${w.id}">${w.name} (${w.dailyRate} ${appState.currency}/يوم)</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">التاريخ *</label>
+                        <input type="date" name="date" required value="${new Date().toISOString().split('T')[0]}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">عدد الأيام (0 للسلفة فقط)</label>
+                        <input type="number" step="0.5" name="days" required value="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المبلغ المدفوع / السلفة</label>
+                        <input type="number" step="any" name="paid" required value="0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">ملاحظات العمل</label>
+                    <input type="text" name="notes" placeholder="وصف العمل المنجز..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-eng-orange text-white text-sm font-bold hover:bg-orange-600">تسجيل</button>
+                </div>
+            `;
+
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const fd = new FormData(form);
+                appState.laborLogs.push({
+                    id: generateId('ll'),
+                    projectId: fd.get('projectId'),
+                    workerId: fd.get('workerId'),
+                    date: fd.get('date'),
+                    days: Number(fd.get('days')) || 0,
+                    paid: Number(fd.get('paid')) || 0,
+                    notes: fd.get('notes').trim()
+                });
+                saveState();
+                closeFormModal();
+                refreshAllViews();
+                showToast('تم تسجيل اليومية بنجاح');
+            };
+            openFormModal();
+        }
+
+        function deleteWorker(id) {
+            customConfirm('حذف عامل', 'هل تريد حذف هذا العامل وسجلات يومياته؟', () => {
+                appState.workers = appState.workers.filter(w => w.id !== id);
+                appState.laborLogs = appState.laborLogs.filter(l => l.workerId !== id);
+                saveState();
+                refreshAllViews();
+                showToast('تم حذف العامل', 'info');
+            });
+        }
+
+        function deleteLaborLog(id) {
+            customConfirm('حذف السجل', 'هل تريد حذف سجل اليومية هذا؟', () => {
+                appState.laborLogs = appState.laborLogs.filter(l => l.id !== id);
+                saveState();
+                refreshAllViews();
+                showToast('تم حذف السجل', 'info');
+            });
+        }
+
+        // ==================== 9. EQUIPMENT & MACHINERY TAB ====================
+        function renderEquipmentTab() {
+            const summaryBody = document.getElementById('equipment-summary-body');
+            const logsBody = document.getElementById('equip-logs-body');
+            const projFilter = document.getElementById('equip-project-filter').value;
+
+            if (appState.equipment.length === 0) {
+                summaryBody.innerHTML = `<tr><td colspan="8" class="p-5 text-center text-slate-500">لا توجد آليات مسجلة بعد.</td></tr>`;
+            } else {
+                summaryBody.innerHTML = appState.equipment.map(eq => {
+                    const logs = appState.equipLogs.filter(l => l.equipmentId === eq.id);
+                    const totalCost = logs.reduce((s, l) => s + (Number(l.quantity) * Number(eq.unitRate)) + Number(l.fuelCost || 0), 0);
+                    const totalPaid = logs.reduce((s, l) => s + Number(l.paid), 0);
+                    const balance = totalCost - totalPaid;
+
+                    return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-navy-800/50">
+                        <td class="p-3.5 font-bold">${eq.name}</td>
+                        <td class="p-3.5 text-slate-600 dark:text-slate-300">${eq.vendor}</td>
+                        <td class="p-3.5"><span class="bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 px-2.5 py-1 rounded-lg text-xs font-bold">${eq.rateType}</span></td>
+                        <td class="p-3.5 font-semibold">${formatMoney(eq.unitRate)}</td>
+                        <td class="p-3.5 font-bold">${formatMoney(totalCost)}</td>
+                        <td class="p-3.5 font-bold text-emerald-600 dark:text-emerald-400">${formatMoney(totalPaid)}</td>
+                        <td class="p-3.5 font-extrabold ${balance > 0 ? 'text-eng-orange' : 'text-slate-500'}">${formatMoney(balance)}</td>
+                        <td class="p-3.5 text-center">
+                            <button onclick="openEquipmentModal('${eq.id}')" class="p-1.5 text-slate-500 hover:text-eng-orange"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteEquipment('${eq.id}')" class="p-1.5 text-slate-500 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+
+            const filteredLogs = appState.equipLogs
+                .filter(l => projFilter === 'all' || l.projectId === projFilter)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (filteredLogs.length === 0) {
+                logsBody.innerHTML = `<tr><td colspan="8" class="p-5 text-center text-slate-500">لا توجد سجلات تشغيل آليات.</td></tr>`;
+            } else {
+                logsBody.innerHTML = filteredLogs.map(l => {
+                    const eq = appState.equipment.find(x => x.id === l.equipmentId);
+                    const p = appState.projects.find(x => x.id === l.projectId);
+                    const total = (Number(l.quantity) * (eq ? Number(eq.unitRate) : 0)) + Number(l.fuelCost || 0);
+
+                    return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-navy-800/50">
+                        <td class="p-3.5 text-xs font-semibold">${l.date}</td>
+                        <td class="p-3.5 font-bold">${eq ? eq.name : 'آلية محذوفة'}</td>
+                        <td class="p-3.5 text-xs">${p ? p.name : '-'}</td>
+                        <td class="p-3.5 font-bold">${l.quantity} <span class="text-xs font-normal text-slate-400">(${eq ? eq.rateType : ''})</span></td>
+                        <td class="p-3.5 text-xs">${formatMoney(l.fuelCost || 0)}</td>
+                        <td class="p-3.5 font-bold text-eng-orange">${formatMoney(total)}</td>
+                        <td class="p-3.5 font-bold text-emerald-600">${formatMoney(l.paid)}</td>
+                        <td class="p-3.5 text-center">
+                            <button onclick="deleteEquipLog('${l.id}')" class="p-1.5 text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+        }
+
+        function openEquipmentModal(equipId = null) {
+            const eq = equipId ? appState.equipment.find(x => x.id === equipId) : null;
+            document.getElementById('modal-title').textContent = eq ? 'تعديل بيانات الآلية' : 'تعريف آلية / معدة جديدة';
+            const form = document.getElementById('modal-form');
+            form.innerHTML = `
+                <input type="hidden" name="id" value="${eq ? eq.id : ''}">
+                <div>
+                    <label class="block text-xs font-bold mb-1">نوع / اسم الآلية *</label>
+                    <input type="text" name="name" required value="${eq ? eq.name : ''}" placeholder="حفار، جرافة، رافعة، شاحنة..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">اسم المورد / المالك *</label>
+                    <input type="text" name="vendor" required value="${eq ? eq.vendor : ''}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">نظام الحساب</label>
+                        <select name="rateType" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            ${['بالساعة', 'باليوم', 'بالنقلة', 'مقطوعية'].map(r => `<option value="${r}" ${eq?.rateType === r ? 'selected' : ''}>${r}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">سعر الوحدة (${appState.currency}) *</label>
+                        <input type="number" step="any" name="unitRate" required value="${eq ? eq.unitRate : ''}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-eng-orange text-white text-sm font-bold hover:bg-orange-600">حفظ</button>
+                </div>
+            `;
+
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const fd = new FormData(form);
+                const data = {
+                    id: fd.get('id') || generateId('e'),
+                    name: fd.get('name').trim(),
+                    vendor: fd.get('vendor').trim(),
+                    rateType: fd.get('rateType'),
+                    unitRate: Number(fd.get('unitRate')) || 0
+                };
+                if (fd.get('id')) {
+                    const idx = appState.equipment.findIndex(x => x.id === data.id);
+                    if (idx !== -1) appState.equipment[idx] = data;
+                } else {
+                    appState.equipment.push(data);
+                }
+                saveState();
+                closeFormModal();
+                refreshAllViews();
+                showToast('تم حفظ بيانات الآلية بنجاح');
+            };
+            openFormModal();
+        }
+
+        function openEquipLogModal() {
+            if (appState.projects.length === 0 || appState.equipment.length === 0) {
+                showToast('يجب إضافة مشروع وآلية واحدة على الأقل أولاً', 'error');
+                return;
+            }
+            document.getElementById('modal-title').textContent = 'تسجيل تشغيل آلية / دفعة مورد';
+            const form = document.getElementById('modal-form');
+            form.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المشروع *</label>
+                        <select name="projectId" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            ${appState.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الآلية *</label>
+                        <select name="equipmentId" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            ${appState.equipment.map(e => `<option value="${e.id}">${e.name} (${e.unitRate} ${e.rateType})</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">التاريخ *</label>
+                        <input type="date" name="date" required value="${new Date().toISOString().split('T')[0]}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-2.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">العدد (ساعة/يوم)</label>
+                        <input type="number" step="any" name="quantity" required value="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-2.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">وقود/صيانة</label>
+                        <input type="number" step="any" name="fuelCost" value="0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-2.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المدفوع للمورد</label>
+                        <input type="number" step="any" name="paid" value="0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-2.5 py-2 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">ملاحظات</label>
+                    <input type="text" name="notes" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-eng-orange text-white text-sm font-bold hover:bg-orange-600">حفظ السجل</button>
+                </div>
+            `;
+
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const fd = new FormData(form);
+                appState.equipLogs.push({
+                    id: generateId('el'),
+                    projectId: fd.get('projectId'),
+                    equipmentId: fd.get('equipmentId'),
+                    date: fd.get('date'),
+                    quantity: Number(fd.get('quantity')) || 0,
+                    fuelCost: Number(fd.get('fuelCost')) || 0,
+                    paid: Number(fd.get('paid')) || 0,
+                    notes: fd.get('notes').trim()
+                });
+                saveState();
+                closeFormModal();
+                refreshAllViews();
+                showToast('تم تسجيل تشغيل الآلية بنجاح');
+            };
+            openFormModal();
+        }
+
+        function deleteEquipment(id) {
+            customConfirm('حذف آلية', 'هل تريد حذف هذه الآلية وجميع سجلات تشغيلها؟', () => {
+                appState.equipment = appState.equipment.filter(e => e.id !== id);
+                appState.equipLogs = appState.equipLogs.filter(l => l.equipmentId !== id);
+                saveState();
+                refreshAllViews();
+                showToast('تم حذف الآلية', 'info');
+            });
+        }
+
+        function deleteEquipLog(id) {
+            customConfirm('حذف سجل التشغيل', 'هل تريد حذف هذا السجل؟', () => {
+                appState.equipLogs = appState.equipLogs.filter(l => l.id !== id);
+                saveState();
+                refreshAllViews();
+                showToast('تم حذف السجل', 'info');
+            });
+        }
+
+        // ==================== 10. MATERIALS & PROCUREMENT TAB ====================
+        function renderMaterialsTab() {
+            const projFilter = document.getElementById('mat-project-filter').value;
+            const filtered = appState.materials
+                .filter(m => projFilter === 'all' || m.projectId === projFilter)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const totalAll = filtered.reduce((s, m) => s + (m.quantity * m.unitPrice), 0);
+            const totalPaid = filtered.filter(m => m.status === 'مدفوع').reduce((s, m) => s + (m.quantity * m.unitPrice), 0);
+            const totalCredit = filtered.filter(m => m.status === 'آجل').reduce((s, m) => s + (m.quantity * m.unitPrice), 0);
+
+            document.getElementById('materials-kpi-row').innerHTML = `
+                <div class="bg-white dark:bg-navy-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <div class="text-xs text-slate-500 font-bold">إجمالي قيمة المواد</div>
+                    <div class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">${formatMoney(totalAll)}</div>
+                </div>
+                <div class="bg-white dark:bg-navy-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <div class="text-xs text-slate-500 font-bold">الفواتير المدفوعة نقداً</div>
+                    <div class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${formatMoney(totalPaid)}</div>
+                </div>
+                <div class="bg-white dark:bg-navy-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <div class="text-xs text-slate-500 font-bold">ذمم الموردين (فواتير آجلة)</div>
+                    <div class="text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${formatMoney(totalCredit)}</div>
+                </div>
+            `;
+
+            const tbody = document.getElementById('materials-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-500">لا توجد فواتير مواد مسجلة.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(m => {
+                const p = appState.projects.find(x => x.id === m.projectId);
+                const total = Number(m.quantity) * Number(m.unitPrice);
+                const statusBtn = m.status === 'مدفوع'
+                    ? `<button onclick="toggleMaterialStatus('${m.id}')" title="اضغط للتحويل إلى آجل" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400">مدفوع</button>`
+                    : `<button onclick="toggleMaterialStatus('${m.id}')" title="اضغط لتأكيد السداد" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-400">آجل (غير مسدد)</button>`;
+
+                return `
+                <tr class="hover:bg-slate-50 dark:hover:bg-navy-800/50">
+                    <td class="p-3.5 text-xs font-semibold">${m.date}</td>
+                    <td class="p-3.5 font-bold">${m.name}</td>
+                    <td class="p-3.5 text-xs">${p ? p.name : '-'}</td>
+                    <td class="p-3.5 text-xs text-slate-600 dark:text-slate-300">${m.vendor}</td>
+                    <td class="p-3.5 font-bold">${m.quantity} <span class="text-xs font-normal text-slate-400">${m.unit}</span></td>
+                    <td class="p-3.5">${formatMoney(m.unitPrice)}</td>
+                    <td class="p-3.5 font-extrabold text-purple-600 dark:text-purple-400">${formatMoney(total)}</td>
+                    <td class="p-3.5">${statusBtn}</td>
+                    <td class="p-3.5 text-center">
+                        <button onclick="deleteMaterial('${m.id}')" class="p-1.5 text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function openMaterialModal() {
+            if (appState.projects.length === 0) {
+                showToast('يرجى إضافة مشروع واحد على الأقل أولاً', 'error');
+                return;
+            }
+            document.getElementById('modal-title').textContent = 'تسجيل فاتورة توريد مواد';
+            const form = document.getElementById('modal-form');
+            form.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المشروع *</label>
+                        <select name="projectId" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            ${appState.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">اسم المادة *</label>
+                        <input type="text" name="name" required placeholder="إسمنت، حديد، رمل، طوب..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الوحدة</label>
+                        <select name="unit" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            ${['طن', 'كيس', 'م3', 'طوبة', 'قطعة', 'لفة', 'مقطوعية'].map(u => `<option value="${u}">${u}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الكمية *</label>
+                        <input type="number" step="any" name="quantity" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">سعر الوحدة *</label>
+                        <input type="number" step="any" name="unitPrice" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">اسم المورد</label>
+                        <input type="text" name="vendor" placeholder="اسم الشركة أو التاجر" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">التاريخ *</label>
+                        <input type="date" name="date" required value="${new Date().toISOString().split('T')[0]}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">حالة الدفع</label>
+                        <select name="status" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            <option value="مدفوع">مدفوع</option>
+                            <option value="آجل">آجل</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-eng-orange text-white text-sm font-bold hover:bg-orange-600">حفظ الفاتورة</button>
+                </div>
+            `;
+
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const fd = new FormData(form);
+                appState.materials.push({
+                    id: generateId('m'),
+                    projectId: fd.get('projectId'),
+                    name: fd.get('name').trim(),
+                    unit: fd.get('unit'),
+                    quantity: Number(fd.get('quantity')) || 0,
+                    unitPrice: Number(fd.get('unitPrice')) || 0,
+                    vendor: fd.get('vendor').trim() || 'مورد عام',
+                    date: fd.get('date'),
+                    status: fd.get('status')
+                });
+                saveState();
+                closeFormModal();
+                refreshAllViews();
+                showToast('تم تسجيل فاتورة المواد بنجاح');
+            };
+            openFormModal();
+        }
+
+        function toggleMaterialStatus(id) {
+            const m = appState.materials.find(x => x.id === id);
+            if (m) {
+                m.status = m.status === 'مدفوع' ? 'آجل' : 'مدفوع';
+                saveState();
+                refreshAllViews();
+                showToast('تم تحديث حالة سداد الفاتورة');
+            }
+        }
+
+        function deleteMaterial(id) {
+            customConfirm('حذف فاتورة مواد', 'هل تريد حذف هذه الفاتورة؟', () => {
+                appState.materials = appState.materials.filter(m => m.id !== id);
+                saveState();
+                refreshAllViews();
+                showToast('تم حذف الفاتورة', 'info');
+            });
+        }
+
+        // ==================== 11. OTHER EXPENSES TAB ====================
+        function renderExpensesTab() {
+            const projFilter = document.getElementById('exp-project-filter').value;
+            const filtered = appState.otherExpenses
+                .filter(x => projFilter === 'all' || x.projectId === projFilter)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const tbody = document.getElementById('expenses-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500">لا توجد مصاريف أخرى مسجلة.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(x => {
+                const p = appState.projects.find(proj => proj.id === x.projectId);
+                return `
+                <tr class="hover:bg-slate-50 dark:hover:bg-navy-800/50">
+                    <td class="p-3.5 text-xs font-semibold">${x.date}</td>
+                    <td class="p-3.5"><span class="bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 px-2.5 py-1 rounded-lg text-xs font-bold">${x.category}</span></td>
+                    <td class="p-3.5 text-xs">${p ? p.name : '-'}</td>
+                    <td class="p-3.5 font-semibold">${x.description}</td>
+                    <td class="p-3.5 font-extrabold text-rose-600 dark:text-rose-400">${formatMoney(x.amount)}</td>
+                    <td class="p-3.5 text-center">
+                        <button onclick="deleteExpense('${x.id}')" class="p-1.5 text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function openExpenseModal() {
+            if (appState.projects.length === 0) {
+                showToast('يرجى إضافة مشروع واحد على الأقل أولاً', 'error');
+                return;
+            }
+            document.getElementById('modal-title').textContent = 'تسجيل مصروف إداري / نثريات';
+            const form = document.getElementById('modal-form');
+            form.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المشروع *</label>
+                        <select name="projectId" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            ${appState.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">تصنيف المصروف</label>
+                        <select name="category" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                            ${['تصاريح ورسوم هندسية', 'فحوصات تربة ومختبر', 'نقل ومواصلات', 'كهرباء ومياه موقع', 'مصاريف إدارية وضيافة', 'أخرى'].map(c => `<option value="${c}">${c}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المبلغ (${appState.currency}) *</label>
+                        <input type="number" step="any" name="amount" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">التاريخ *</label>
+                        <input type="date" name="date" required value="${new Date().toISOString().split('T')[0]}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">البيان / الوصف *</label>
+                    <input type="text" name="description" required placeholder="تفاصيل المصروف..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3.5 py-2 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-eng-orange text-white text-sm font-bold hover:bg-orange-600">حفظ المصروف</button>
+                </div>
+            `;
+
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const fd = new FormData(form);
+                appState.otherExpenses.push({
+                    id: generateId('x'),
+                    projectId: fd.get('projectId'),
+                    category: fd.get('category'),
+                    amount: Number(fd.get('amount')) || 0,
+                    date: fd.get('date'),
+                    description: fd.get('description').trim()
+                });
+                saveState();
+                closeFormModal();
+                refreshAllViews();
+                showToast('تم تسجيل المصروف بنجاح');
+            };
+            openFormModal();
+        }
+
+        function deleteExpense(id) {
+            customConfirm('حذف المصروف', 'هل تريد حذف هذا المصروف؟', () => {
+                appState.otherExpenses = appState.otherExpenses.filter(x => x.id !== id);
+                saveState();
+                refreshAllViews();
+                showToast('تم حذف المصروف', 'info');
+            });
+        }
+
+        // ==================== 12. REPORTS & STATEMENTS TAB ====================
+        function handleReportTypeChange() {
+            const type = document.getElementById('report-type').value;
+            const wrapper = document.getElementById('report-entity-wrapper');
+            const label = document.getElementById('report-entity-label');
+            const select = document.getElementById('report-entity-select');
+
+            if (type === 'all_projects') {
+                wrapper.classList.add('hidden');
+            } else {
+                wrapper.classList.remove('hidden');
+                select.innerHTML = '';
+                if (type === 'single_project') {
+                    label.textContent = 'اختر المشروع';
+                    appState.projects.forEach(p => select.innerHTML += `<option value="${p.id}">${p.name}</option>`);
+                } else if (type === 'worker_statement') {
+                    label.textContent = 'اختر العامل / الفني';
+                    appState.workers.forEach(w => select.innerHTML += `<option value="${w.id}">${w.name} (${w.role})</option>`);
+                } else if (type === 'equipment_statement') {
+                    label.textContent = 'اختر الآلية / المورد';
+                    appState.equipment.forEach(e => select.innerHTML += `<option value="${e.id}">${e.name} - ${e.vendor}</option>`);
+                }
+            }
+            generateReport();
+        }
+
+        function generateReport() {
+            const type = document.getElementById('report-type').value;
+            const entityId = document.getElementById('report-entity-select').value;
+            const area = document.getElementById('print-area');
+            const today = new Date().toLocaleDateString('ar-LY');
+
+            let headerHtml = `
+                <div class="flex justify-between items-center border-b-2 border-slate-800 dark:border-slate-600 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-extrabold">منظومة إدارة المقاولات والمشاريع الهندسية</h2>
+                        <p class="text-xs text-slate-500 mt-1">تقرير مالي وهندسي معتمد | تاريخ الاستخراج: ${today}</p>
+                    </div>
+                    <div class="text-left">
+                        <span class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-navy-800 text-xs font-bold">العملة: ${appState.currency}</span>
+                    </div>
+                </div>
+            `;
+
+            if (type === 'all_projects') {
+                const g = getGlobalFinancials();
+                area.innerHTML = headerHtml + `
+                    <h3 class="text-lg font-extrabold mb-4 text-eng-orange">التقرير المالي الشامل لجميع المشاريع</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">إجمالي العقود</div><div class="font-extrabold text-base">${formatMoney(g.totalContracts)}</div></div>
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">إجمالي المصروفات</div><div class="font-extrabold text-base text-eng-orange">${formatMoney(g.totalSpent)}</div></div>
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">صافي الربح / المتبقي</div><div class="font-extrabold text-base text-emerald-600">${formatMoney(g.netProfit)}</div></div>
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">متوسط الإنجاز</div><div class="font-extrabold text-base">${g.avgProgress}%</div></div>
+                    </div>
+                    <table class="w-full text-xs sm:text-sm text-right border-collapse border border-slate-300 dark:border-slate-700">
+                        <thead class="bg-slate-100 dark:bg-navy-800 font-bold">
+                            <tr>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2.5">المشروع</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2.5">العقد</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2.5">عمالة</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2.5">آليات</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2.5">مواد</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2.5">نثريات</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2.5">الإجمالي</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2.5">المتبقي</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2.5">الإنجاز</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${appState.projects.map(p => {
+                                const f = getProjectFinancials(p.id);
+                                return `<tr>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2.5 font-bold">${p.name}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2.5">${formatMoney(p.budget)}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2.5">${formatMoney(f.laborCost)}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2.5">${formatMoney(f.equipCost)}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2.5">${formatMoney(f.materialCost)}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2.5">${formatMoney(f.otherCost)}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2.5 font-bold">${formatMoney(f.totalSpent)}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2.5 font-bold">${formatMoney(p.budget - f.totalSpent)}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2.5 font-bold">${f.progress}%</td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else if (type === 'single_project') {
+                const p = appState.projects.find(x => x.id === entityId);
+                if (!p) { area.innerHTML = headerHtml + '<p>يرجى اختيار مشروع.</p>'; return; }
+                const f = getProjectFinancials(p.id);
+                const pTasks = appState.tasks.filter(t => t.projectId === p.id);
+
+                area.innerHTML = headerHtml + `
+                    <div class="mb-6">
+                        <h3 class="text-lg font-extrabold text-eng-orange">تقرير مشروع: ${p.name}</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">المالك: <b>${p.client}</b> | الموقع: <b>${p.location}</b> | الحالة: <b>${p.status}</b></p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">قيمة العقد</div><div class="font-extrabold">${formatMoney(p.budget)}</div></div>
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">إجمالي المصروفات</div><div class="font-extrabold text-eng-orange">${formatMoney(f.totalSpent)}</div></div>
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">الرصيد المتبقي</div><div class="font-extrabold text-emerald-600">${formatMoney(p.budget - f.totalSpent)}</div></div>
+                    </div>
+                    <h4 class="font-bold text-sm mb-2">ملخص بنود التكلفة:</h4>
+                    <ul class="list-disc list-inside text-sm space-y-1 mb-6">
+                        <li>تكاليف العمالة واليوميات: <b>${formatMoney(f.laborCost)}</b></li>
+                        <li>تكاليف الآليات والمعدات والوقود: <b>${formatMoney(f.equipCost)}</b></li>
+                        <li>تكاليف المواد والمشتريات: <b>${formatMoney(f.materialCost)}</b></li>
+                        <li>المصاريف الإدارية والنثريات: <b>${formatMoney(f.otherCost)}</b></li>
+                    </ul>
+                    <h4 class="font-bold text-sm mb-2">موقف تنفيذ البنود الهندسية (نسبة الإنجاز الكلية: ${f.progress}%):</h4>
+                    <table class="w-full text-xs sm:text-sm text-right border-collapse border border-slate-300 dark:border-slate-700">
+                        <thead class="bg-slate-100 dark:bg-navy-800 font-bold">
+                            <tr>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">البند</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">المخطط</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">المنفذ</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">الإنجاز</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${pTasks.map(t => {
+                                const pct = t.plannedQty > 0 ? Math.min(100, Math.round((t.executedQty / t.plannedQty) * 100)) : 0;
+                                return `<tr>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2 font-bold">${t.name}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${t.plannedQty} ${t.unit}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${t.executedQty} ${t.unit}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2 font-bold">${pct}%</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${t.status}</td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else if (type === 'worker_statement') {
+                const w = appState.workers.find(x => x.id === entityId);
+                if (!w) { area.innerHTML = headerHtml + '<p>يرجى اختيار عامل.</p>'; return; }
+                const logs = appState.laborLogs.filter(l => l.workerId === w.id);
+                const totalDays = logs.reduce((s, l) => s + Number(l.days), 0);
+                const totalEarned = totalDays * Number(w.dailyRate);
+                const totalPaid = logs.reduce((s, l) => s + Number(l.paid), 0);
+
+                area.innerHTML = headerHtml + `
+                    <h3 class="text-lg font-extrabold text-eng-orange mb-1">كشف حساب عامل / فني: ${w.name}</h3>
+                    <p class="text-sm mb-4">التخصص: <b>${w.role}</b> | الأجر اليومي: <b>${formatMoney(w.dailyRate)}</b> | الهاتف: <b>${w.phone || '-'}</b></p>
+                    <div class="grid grid-cols-3 gap-3 mb-5">
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">إجمالي المستحق (${totalDays} يوم)</div><div class="font-extrabold">${formatMoney(totalEarned)}</div></div>
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">إجمالي المدفوع / السلف</div><div class="font-extrabold text-emerald-600">${formatMoney(totalPaid)}</div></div>
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">الرصيد المتبقي له</div><div class="font-extrabold text-eng-orange">${formatMoney(totalEarned - totalPaid)}</div></div>
+                    </div>
+                    <table class="w-full text-xs sm:text-sm text-right border-collapse border border-slate-300 dark:border-slate-700">
+                        <thead class="bg-slate-100 dark:bg-navy-800 font-bold">
+                            <tr>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">التاريخ</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">المشروع</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">الأيام</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">المستحق</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">المدفوع</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">البيان</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${logs.map(l => {
+                                const p = appState.projects.find(x => x.id === l.projectId);
+                                return `<tr>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${l.date}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${p ? p.name : '-'}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${l.days}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${formatMoney(l.days * w.dailyRate)}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${formatMoney(l.paid)}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${l.notes || '-'}</td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else if (type === 'equipment_statement') {
+                const eq = appState.equipment.find(x => x.id === entityId);
+                if (!eq) { area.innerHTML = headerHtml + '<p>يرجى اختيار آلية.</p>'; return; }
+                const logs = appState.equipLogs.filter(l => l.equipmentId === eq.id);
+                const totalCost = logs.reduce((s, l) => s + (Number(l.quantity) * Number(eq.unitRate)) + Number(l.fuelCost || 0), 0);
+                const totalPaid = logs.reduce((s, l) => s + Number(l.paid), 0);
+
+                area.innerHTML = headerHtml + `
+                    <h3 class="text-lg font-extrabold text-eng-orange mb-1">كشف حساب آلية / مورد: ${eq.name}</h3>
+                    <p class="text-sm mb-4">المورد / المالك: <b>${eq.vendor}</b> | نظام الحساب: <b>${eq.rateType} (${formatMoney(eq.unitRate)})</b></p>
+                    <div class="grid grid-cols-3 gap-3 mb-5">
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">إجمالي المستحق</div><div class="font-extrabold">${formatMoney(totalCost)}</div></div>
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">إجمالي المدفوع</div><div class="font-extrabold text-emerald-600">${formatMoney(totalPaid)}</div></div>
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><div class="text-xs text-slate-500">الرصيد المتبقي للمورد</div><div class="font-extrabold text-eng-orange">${formatMoney(totalCost - totalPaid)}</div></div>
+                    </div>
+                    <table class="w-full text-xs sm:text-sm text-right border-collapse border border-slate-300 dark:border-slate-700">
+                        <thead class="bg-slate-100 dark:bg-navy-800 font-bold">
+                            <tr>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">التاريخ</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">المشروع</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">الكمية</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">الوقود</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">الإجمالي</th>
+                                <th class="border border-slate-300 dark:border-slate-700 p-2">المدفوع</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${logs.map(l => {
+                                const p = appState.projects.find(x => x.id === l.projectId);
+                                const rowTot = (l.quantity * eq.unitRate) + (l.fuelCost || 0);
+                                return `<tr>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${l.date}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${p ? p.name : '-'}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${l.quantity}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${formatMoney(l.fuelCost || 0)}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${formatMoney(rowTot)}</td>
+                                    <td class="border border-slate-300 dark:border-slate-700 p-2">${formatMoney(l.paid)}</td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+        }
+
+        // ==================== 13. MODAL & BACKUP CONTROLS ====================
+        function openFormModal() {
+            const modal = document.getElementById('form-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFormModal() {
+            const modal = document.getElementById('form-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", `نسخة_احتياطية_المقاولات_${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('تم تصدير النسخة الاحتياطية (JSON) بنجاح');
+        }
+
+        function exportCSV() {
+            let csv = "\uFEFFاسم المشروع,المالك,الموقع,قيمة العقد,العمالة,الآليات,المواد,نثريات,إجمالي المصروفات,المتبقي,نسبة الإنجاز\n";
+            appState.projects.forEach(p => {
+                const f = getProjectFinancials(p.id);
+                const rem = p.budget - f.totalSpent;
+                csv += `"${p.name}","${p.client}","${p.location}",${p.budget},${f.laborCost},${f.equipCost},${f.materialCost},${f.otherCost},${f.totalSpent},${rem},${f.progress}%\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `تقرير_المشاريع_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير ملف CSV بنجاح');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.projects)) {
+                        appState = imported;
+                        saveState();
+                        document.getElementById('currency-select').value = appState.currency || 'د.ل';
+                        refreshAllViews();
+                        showToast('تم استيراد البيانات واستعادتها بنجاح');
+                    } else {
+                        showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+                    }
+                } catch (err) {
+                    showToast('خطأ في قراءة ملف JSON', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllDataPrompt() {
+            customConfirm('مسح جميع البيانات والبدء من الصفر', 'سيتم حذف جميع المشاريع التجريبية والحسابات الحالية لتبدأ بإدخال بيانات مشاريعك الخاصة. هل أنت متأكد؟', () => {
+                appState = {
+                    currency: appState.currency || 'د.ل',
+                    projects: [],
+                    tasks: [],
+                    workers: [],
+                    laborLogs: [],
+                    equipment: [],
+                    equipLogs: [],
+                    materials: [],
+                    otherExpenses: []
+                };
+                saveState();
+                refreshAllViews();
+                showToast('تم مسح البيانات بنجاح. يمكنك الآن إضافة مشاريعك الخاصة!', 'info');
+            });
+        }
+
+        function loadDemoDataPrompt() {
+            customConfirm('استعادة البيانات التجريبية', 'سيتم استبدال البيانات الحالية بالبيانات الهندسية التجريبية الافتراضية. هل تود المتابعة؟', () => {
+                appState = JSON.parse(JSON.stringify(defaultDemoData));
+                saveState();
+                document.getElementById('currency-select').value = appState.currency;
+                refreshAllViews();
+                showToast('تم تحميل البيانات التجريبية بنجاح');
+            });
+        }
+    </script>
+</body>
+</html>
