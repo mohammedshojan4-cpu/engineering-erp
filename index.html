@@ -2567,10 +2567,14 @@
                 showToast('تم تحميل البيانات التجريبية بنجاح');
             });
         }
-    </script>
-    
+  <script>
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js');
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('/engineering-erp/sw.js', { scope: '/engineering-erp/' })
+        .then(r => console.log('SW registered:', r.scope))
+        .catch(e => console.error('SW failed:', e));
+    });
   }
 </script>
 </body>
