@@ -1,22 +1,26 @@
 {
-"id":"/engineering-erp/",
-  "background_color": "#ffffff",
-  "dir": "rtl",
-  "display": "standalone",
+  "id": "/engineering-erp/",
   "name": "engineering ERP",
-  "orientation": "any",
-  "scope": "/engineering-erp/",
   "short_name": "engineering",
-  "start_url": "/engineering-erp/",
-  "theme_color": "#ffffff",
   "description": "engineering management system",
-  "lang": "ar"
-  "icons":[
+  "start_url": "/engineering-erp/",
+  "scope": "/engineering-erp/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
     {
-      "src":"/engineering-erp/icon-192.png",
-      "sizes":"192x192",
-      "type":"image/png"
-      "src":"/engineeing-erp/icon-512.png",
-"sizes":"512x512",
-      "type":"image/png"
+      "src": "/engineering-erp/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/engineering-erp/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
